@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}SafeDrop — Buka pesan{% endblock %}
+
+{% block content %}
+<div class="wadah-sempit">
+  <section id="view-root" class="amplop" data-secret-id="{{ secret_id }}" aria-label="Amplop pesan diterima">
+    <div id="view-surat" class="surat">
+      <!-- State 1: Memuat -->
+      <div id="state-loading" role="status" aria-live="polite">
+        <h1 class="subjudul-kecil">Memeriksa link…</h1>
+        <p class="teks-kecil teks-sekunder">Mengambil penanda verifikasi tanpa membuka pesan.</p>
+      </div>
+
+      <!-- State 2: Tidak tersedia (kedaluwarsa / sudah dibuka / dicabut) -->
+      <div id="state-unavailable" class="tersembunyi" aria-live="polite">
+        <div class="wadah-cap-hancur">
+          <h1 class="subjudul-kecil">Pesan tidak tersedia</h1>
+          <span id="view-cap-unavailable" class="cap-stempel cap-merah cap-miring">KEDALUWARSA</span>
+        </div>
+        <p id="unavailable-reason" class="teks-sekunder">
+          Link ini tidak ditemukan, sudah dibuka, dicabut, atau masa berlakunya habis.
+        </p>
+        <a href="{{ url_for('views.index') }}" class="tombol tombol-utama">Buat pesan baru</a>
+      </div>
+
+      <!-- State 3: Kunci URL salah atau tidak lengkap -->
+      <div id="state-key-error" class="tersembunyi" aria-live="polite">
+        <h1 class="subjudul-kecil">Kunci link tidak lengkap</h1>
+        <p id="key-error-reason" class="teks-sekunder">
+          Kunci dekripsi di link tidak cocok atau terpotong. Pesan belum hilang, periksa kembali seluruh link dari pengirim.
+        </p>
+        <a href="{{ url_for('views.index') }}" class="tombol">Buat pesan baru</a>
+      </div>
+
+      <!-- State 4: Minta sandi -->
+      <div id="state-password" class="tersembunyi">
+        <h1 class="subjudul-kecil">Amplop memerlukan sandi</h1>
+        <p class="teks-kecil teks-sekunder">
+          Masukkan sandi dari pengirim untuk menguji kunci. Sandi salah tidak akan menghanguskan pesan.
+        </p>
+        <form id="password-form" novalidate>
+          <div class="grup-form">
+            <label for="decrypt-password" class="label-form">Sandi</label>
+            <div class="grup-input-tombol">
+              <input id="decrypt-password" type="password" class="input-tinta" autocomplete="current-password" required placeholder="Masukkan sandi">
+              <button id="toggle-view-password-btn" type="button" class="tombol">Tampilkan</button>
+            </div>
+          </div>
+          <div id="password-error" class="pesan-error tersembunyi" role="alert" aria-live="polite"></div>
+          <button id="verify-password-btn" type="submit" class="tombol tombol-utama">
+            Buka kunci
+          </button>
+        </form>
+      </div>
+
+      <!-- State 5: Konfirmasi buka sekali -->
+      <div id="state-confirm" class="tersembunyi" aria-live="polite">
+        <h1 class="subjudul-kecil">Pesan siap dibuka</h1>
+        <p class="teks-sekunder">
+          Pesan ini hanya bisa dibuka sekali. Setelah dibuka, pesan hilang dari server.
+        </p>
+        <div id="confirm-error" class="pesan-error tersembunyi" role="alert"></div>
+        <button id="consume-btn" type="button" class="tombol tombol-cap">
+          Buka pesan
+        </button>
+      </div>
+
+      <!-- State 6: Hasil & Momen Penghancuran -->
+      <div id="state-result" class="tersembunyi" aria-live="polite">
+        <div class="wadah-cap-hancur">
+          <h1 id="result-heading" class="subjudul-kecil">Pesan dibuka</h1>
+          <span id="cap-terhancur" class="cap-stempel cap-merah cap-miring tersembunyi">TERHANCUR</span>
+        </div>
+
+        <p id="result-notice" class="teks-kecil teks-sekunder">
+          Salinan di server sudah dihapus permanen. Simpan isinya sebelum Anda menghancurkan tampilan ini.
+        </p>
+
+        <div id="result-text-box" class="tersembunyi">
+          <pre id="decrypted-text" class="isi-pesan-mono"></pre>
+        </div>
+
+        <div id="result-file-box" class="tersembunyi">
+          <div id="file-summary-box" class="info-file-terpilih">
+            <div>
+              <div id="decrypted-file-name" class="nama-file"></div>
+              <div id="decrypted-file-size" class="teks-kecil teks-sekunder"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bilah sensor saat penghancuran selesai -->
+        <div id="censor-bars" class="area-sensor tersembunyi" aria-hidden="true">
+          <span class="bilah-sensor bilah-sensor-1"></span>
+          <span class="bilah-sensor bilah-sensor-2"></span>
+          <span class="bilah-sensor bilah-sensor-3"></span>
+          <span class="bilah-sensor bilah-sensor-4"></span>
+        </div>
+
+        <p id="skip-hint" class="teks-kecil teks-sekunder tersembunyi">
+          Klik di mana saja pada kertas untuk melewati animasi.
+        </p>
+
+        <div id="result-actions-active" class="aksi-bar">
+          <button id="copy-decrypted-btn" type="button" class="tombol tersembunyi">Salin</button>
+          <button id="download-file-btn" type="button" class="tombol tersembunyi">Unduh file</button>
+          <button id="destroy-view-btn" type="button" class="tombol tombol-garis-cap">Selesai, hancurkan</button>
+        </div>
+
+        <div id="result-actions-destroyed" class="aksi-bar tersembunyi">
+          <a href="{{ url_for('views.index') }}" class="tombol tombol-utama">Buat pesan baru</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/view.js') }}"></script>
+{% endblock %}

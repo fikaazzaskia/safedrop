@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}SafeDrop — Cek status dan cabut link{% endblock %}
+
+{% block content %}
+<div class="wadah-sedang">
+  <h1 class="judul-halaman">Status dan pencabutan link</h1>
+  <p class="teks-sekunder">
+    Masukkan ID link (atau URL lengkap) serta token pencabut yang Anda simpan saat membuat pesan.
+  </p>
+
+  <section class="surat" aria-label="Formulir cek status link">
+    <form id="status-form" novalidate>
+      <div class="status-form-grid">
+        <div>
+          <label for="status-secret-id" class="label-form">ID link atau URL</label>
+          <input id="status-secret-id" type="text" class="input-tinta mono" required placeholder="Contoh: xYz123... atau https://.../s/xYz123...">
+        </div>
+        <div>
+          <label for="status-token" class="label-form">Token pencabut</label>
+          <input id="status-token" type="text" class="input-tinta mono" required placeholder="Masukkan token pencabut">
+        </div>
+      </div>
+
+      <div id="status-error" class="pesan-error tersembunyi" role="alert" aria-live="polite"></div>
+
+      <div class="aksi-bar">
+        <button id="check-status-btn" type="submit" class="tombol tombol-utama">Cek status</button>
+        <button id="revoke-status-btn" type="button" class="tombol tombol-cap">Cabut link</button>
+      </div>
+    </form>
+
+    <div id="status-result" class="tersembunyi" aria-live="polite">
+      <div class="baris-hasil-status">
+        <span id="status-badge" class="cap-stempel"></span>
+        <span id="status-summary" class="teks-kecil"></span>
+      </div>
+      <dl class="daftar-waktu">
+        <dt>Dibuat</dt>
+        <dd id="status-created"></dd>
+        <dt>Berakhir</dt>
+        <dd id="status-expires"></dd>
+        <dt>Dibuka</dt>
+        <dd id="status-opened"></dd>
+      </dl>
+    </div>
+  </section>
+</div>
+
+<dialog id="revoke-dialog" class="dialog-konfirmasi" aria-labelledby="revoke-dialog-title">
+  <h2 id="revoke-dialog-title" class="subjudul-kecil">Cabut link ini?</h2>
+  <p class="teks-kecil teks-sekunder">
+    Data terenkripsi di server akan langsung dihapus dan link tidak dapat dibuka lagi.
+  </p>
+  <div class="aksi-bar">
+    <button id="revoke-cancel-btn" type="button" class="tombol">Batal</button>
+    <button id="revoke-confirm-btn" type="button" class="tombol tombol-cap">Ya, cabut link</button>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/status.js') }}"></script>
+{% endblock %}

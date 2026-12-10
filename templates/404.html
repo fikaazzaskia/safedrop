@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}SafeDrop — Halaman tidak ditemukan{% endblock %}
+
+{% block content %}
+<div class="wadah-sempit">
+  <section class="surat">
+    <h1 class="judul-halaman">Halaman tidak ditemukan</h1>
+    <p class="teks-sekunder">
+      Alamat yang Anda tuju tidak tersedia atau link rahasia yang dibuka tidak valid. Periksa kembali penulisan URL atau buat pesan baru.
+    </p>
+    <a href="{{ url_for('views.index') }}" class="tombol tombol-utama">Kembali ke beranda</a>
+  </section>
+</div>
+{% endblock %}

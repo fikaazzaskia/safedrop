@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}SafeDrop — Cara kerja dan batasan{% endblock %}
+
+{% block content %}
+<article class="dokumen-baca">
+  <h1 class="judul-halaman">Cara kerja SafeDrop</h1>
+  <p class="teks-besar teks-sekunder">
+    SafeDrop mengirim catatan atau file layaknya amplop tertutup: server menyimpan isinya tanpa bisa membacanya, lalu menghapusnya begitu penerima membuka surat tersebut.
+  </p>
+
+  <img class="diagram-alur" src="{{ url_for('static', filename='img/alur.svg') }}" width="720" height="260" alt="Diagram alur: Pengirim mengenkripsi data di browser lalu mengirim data acak ke server. Kunci berada di bagian pagar (#) link dan tidak dikirim ke server. Penerima memverifikasi kunci, mengambil dan menghapus data di server, lalu mendekripsi di browser.">
+
+  <h2 class="subjudul">Bagaimana enkripsi berjalan</h2>
+  <ul class="daftar-biasa">
+    <li>Browser Anda mengemas isi pesan atau file beserta nama dan tipenya, lalu mengenkripsinya dengan AES-256-GCM lewat Web Crypto API sebelum dikirim ke server.</li>
+    <li>Tanpa sandi tambahan, kunci acak 256-bit hanya ditempatkan setelah tanda pagar (<code>#</code>) pada URL. Browser tidak pernah mengirimkan bagian setelah tanda pagar ke server.</li>
+    <li>Jika sandi tambahan diaktifkan, kunci diturunkan dari sandi memakai PBKDF2-SHA256 sebanyak 600.000 iterasi dengan salt acak 16 byte, dan link tidak membawa kunci apa pun.</li>
+    <li>Browser juga mengenkripsi penanda konstan (<em>verifier</em>). Penerima menguji kunci terhadap penanda ini terlebih dahulu sehingga sandi yang salah tidak langsung menghanguskan data di server.</li>
+    <li>Data di server hanya diambil dan dihapus saat penerima menekan tombol konfirmasi buka (permintaan <code>POST</code>), sehingga pratinjau link otomatis di aplikasi chat tidak menghanguskan pesan.</li>
+  </ul>
+
+  <h2 class="subjudul">Batasan</h2>
+  <ul class="daftar-biasa">
+    <li>Jika link lengkap beserta bagian <code>#kunci</code> bocor ke pihak lain dan dibuka lebih dulu, penerima sah tidak akan bisa membukanya lagi.</li>
+    <li>Pada mode sandi, server menyimpan <em>verifier</em> agar penerima dapat mengecek kebenaran sandi sebelum data dihapus. Karena itu, sandi yang pendek atau mudah ditebak tetap berisiko dicoba berulang kali jika data server dicuri.</li>
+    <li>Pada aplikasi web, browser menjalankan kode JavaScript yang dikirim oleh server. Server yang jahat secara teknis dapat mengganti kode JavaScript untuk mencuri pesan sebelum dienkripsi. Untuk penggunaan sensitif, jalankan SafeDrop di server sendiri dan periksa kode sumbernya.</li>
+    <li>Server tidak menyimpan alamat IP, User-Agent, atau akun pengguna di database. Penghitung batas permintaan (<em>rate limit</em>) hanya disimpan sementara di memori RAM.</li>
+  </ul>
+
+  <p>
+    <a href="{{ url_for('views.index') }}" class="tombol tombol-utama">Buat pesan baru</a>
+  </p>
+</article>
+{% endblock %}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SafeDrop — Pesan terenkripsi sekali baca{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <header class="sd-header">
+    <div class="sd-kontainer sd-nav-bar">
+      <a class="sd-merek" href="{{ url_for('views.index') }}">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="28" height="24">
+        <span>SafeDrop</span>
+      </a>
+      <nav aria-label="Navigasi utama">
+        <ul class="sd-nav-list">
+          <li>
+            <a class="sd-nav-link" href="{{ url_for('views.index') }}" {% if request.endpoint == 'views.index' %}aria-current="page"{% endif %}>Buat</a>
+          </li>
+          <li>
+            <a class="sd-nav-link" href="{{ url_for('views.status_page') }}" {% if request.endpoint == 'views.status_page' %}aria-current="page"{% endif %}>Status</a>
+          </li>
+          <li>
+            <a class="sd-nav-link" href="{{ url_for('views.about_page') }}" {% if request.endpoint == 'views.about_page' %}aria-current="page"{% endif %}>Tentang</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="sd-main">
+    <div class="sd-kontainer">
+      <div id="secure-context-alert" class="pesan-peringatan tersembunyi" role="alert">
+        Enkripsi browser membutuhkan koneksi aman (HTTPS atau localhost). Buka halaman ini lewat HTTPS agar SafeDrop dapat bekerja.
+      </div>
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-kontainer sd-footer-isi">
+      <span>SafeDrop &copy; 2026 Fika Azzaskia</span>
+      <span>Enkripsi di browser, sekali baca.</span>
+    </div>
+  </footer>
+
+  <script type="module" src="{{ url_for('static', filename='js/common.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

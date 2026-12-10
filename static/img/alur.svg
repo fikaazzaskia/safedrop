@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" width="720" height="260" role="img" aria-labelledby="alur-title alur-desc">
+  <title id="alur-title">Diagram Alur Zero-Knowledge SafeDrop</title>
+  <desc id="alur-desc">Pengirim mengenkripsi data di browser dan mengirim data acak ke server. Kunci dekripsi tetap di fragmen # link dan langsung menuju penerima untuk dekripsi lokal.</desc>
+
+  <!-- Latar kertas diagram agar terbaca jelas di tema terang maupun gelap -->
+  <rect x="1" y="1" width="718" height="258" rx="2" fill="#E8ECF1" stroke="#1B2433" stroke-width="1.5"/>
+
+  <!-- Kotak 1: Pengirim -->
+  <rect x="20" y="34" width="180" height="122" rx="2" fill="#FBFBF9" stroke="#1B2433" stroke-width="1.5"/>
+  <text x="34" y="60" fill="#1B2433" font-family="sans-serif" font-size="14.5" font-weight="700">1. Pengirim (Browser)</text>
+  <text x="34" y="84" fill="#4A5568" font-family="sans-serif" font-size="12">Enkripsi AES-256-GCM</text>
+  <text x="34" y="103" fill="#4A5568" font-family="sans-serif" font-size="12">Buat verifier &amp; token cabut</text>
+  <text x="34" y="132" fill="#2E6B4F" font-family="sans-serif" font-size="12" font-weight="600">Kunci tetap di perangkat</text>
+
+  <!-- Kotak 2: Server -->
+  <rect x="270" y="34" width="180" height="122" rx="2" fill="#FBFBF9" stroke="#1B2433" stroke-width="1.5"/>
+  <text x="284" y="60" fill="#1B2433" font-family="sans-serif" font-size="14.5" font-weight="700">2. Server (SafeDrop)</text>
+  <text x="284" y="84" fill="#4A5568" font-family="sans-serif" font-size="12">Hanya menyimpan data acak</text>
+  <text x="284" y="103" fill="#4A5568" font-family="sans-serif" font-size="12">dan verifier (tanpa kunci)</text>
+  <text x="284" y="132" fill="#C4321F" font-family="sans-serif" font-size="12" font-weight="600">Hapus permanen saat dibuka</text>
+
+  <!-- Kotak 3: Penerima -->
+  <rect x="520" y="34" width="180" height="122" rx="2" fill="#FBFBF9" stroke="#1B2433" stroke-width="1.5"/>
+  <text x="534" y="60" fill="#1B2433" font-family="sans-serif" font-size="14.5" font-weight="700">3. Penerima (Browser)</text>
+  <text x="534" y="84" fill="#4A5568" font-family="sans-serif" font-size="12">Uji verifier lebih dulu</text>
+  <text x="534" y="103" fill="#4A5568" font-family="sans-serif" font-size="12">Klik buka -&gt; ambil &amp; hapus</text>
+  <text x="534" y="132" fill="#2E6B4F" font-family="sans-serif" font-size="12" font-weight="600">Dekripsi lokal di browser</text>
+
+  <!-- Panah Pengirim -> Server -->
+  <line x1="200" y1="88" x2="262" y2="88" stroke="#1B2433" stroke-width="1.5"/>
+  <polygon points="270,88 260,83 260,93" fill="#1B2433"/>
+  <text x="235" y="76" text-anchor="middle" fill="#4A5568" font-family="sans-serif" font-size="10.5">Data acak</text>
+
+  <!-- Panah Server -> Penerima -->
+  <line x1="450" y1="88" x2="512" y2="88" stroke="#1B2433" stroke-width="1.5"/>
+  <polygon points="520,88 510,83 510,93" fill="#1B2433"/>
+  <text x="485" y="76" text-anchor="middle" fill="#4A5568" font-family="sans-serif" font-size="10.5">Sekali kirim</text>
+
+  <!-- Jalur Bawah: Link dengan Fragmen # -->
+  <path d="M110 156 L110 206 L610 206 L610 164" fill="none" stroke="#C4321F" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <polygon points="610,156 605,166 615,166" fill="#C4321F"/>
+
+  <rect x="176" y="188" width="368" height="36" rx="2" fill="#FBFBF9" stroke="#C4321F" stroke-width="1.5"/>
+  <text x="360" y="210" text-anchor="middle" fill="#1B2433" font-family="sans-serif" font-size="12.5" font-weight="600">Kunci ada di bagian # link, tidak dikirim ke server</text>
+</svg>

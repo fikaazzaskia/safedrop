@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}SafeDrop — Pesan yang hilang setelah dibaca{% endblock %}
+
+{% block content %}
+<div class="beranda-grid">
+  <section class="beranda-intro" aria-labelledby="judul-utama">
+    <h1 id="judul-utama" class="judul-beranda">Pesan yang hilang setelah dibaca.</h1>
+    <p class="teks-besar teks-sekunder">
+      Tulis catatan atau unggah file. SafeDrop mengenkripsinya di browser Anda, jadi server tidak bisa membacanya. Penerima membukanya satu kali, lalu pesan terhapus.
+    </p>
+    <ul class="daftar-fakta">
+      <li>Dienkripsi sebelum meninggalkan browser.</li>
+      <li>Kuncinya hanya ada di link, tidak di server.</li>
+      <li>Terhapus setelah dibuka atau saat kedaluwarsa.</li>
+    </ul>
+  </section>
+
+  <section class="amplop" aria-label="Amplop pengiriman rahasia">
+    <div class="surat">
+      <!-- Form Buat Pesan -->
+      <div id="create-section">
+        <div class="tab-map" role="tablist" aria-label="Pilih isi amplop">
+          <button id="tab-btn-text" type="button" class="tab-map-btn aktif" role="tab" aria-selected="true" aria-controls="panel-text">
+            Tulis catatan
+          </button>
+          <button id="tab-btn-file" type="button" class="tab-map-btn" role="tab" aria-selected="false" aria-controls="panel-file">
+            Unggah file
+          </button>
+        </div>
+
+        <form id="create-form" novalidate>
+          <div id="panel-text" class="grup-form" role="tabpanel" aria-labelledby="tab-btn-text">
+            <label for="secret-text" class="label-form">Isi catatan</label>
+            <textarea id="secret-text" class="textarea-surat" maxlength="20000" placeholder="Tulis catatan atau kredensial di sini..."></textarea>
+            <div class="baris-meta-input">
+              <span>Maksimal 20.000 karakter</span>
+              <span id="text-counter">0 / 20.000</span>
+            </div>
+          </div>
+
+          <div id="panel-file" class="grup-form tersembunyi" role="tabpanel" aria-labelledby="tab-btn-file">
+            <label for="secret-file" class="label-form">Pilih satu file (maksimal 5 MB)</label>
+            <div id="file-dropzone" class="area-unggah">
+              <p class="teks-kecil">Seret file ke kotak ini, atau tekan tombol untuk memilih dari perangkat.</p>
+              <input id="secret-file" type="file" class="tersembunyi">
+              <button id="choose-file-btn" type="button" class="tombol">Pilih file</button>
+            </div>
+            <div id="selected-file-info" class="info-file-terpilih tersembunyi">
+              <div>
+                <div id="selected-file-name" class="nama-file"></div>
+                <div id="selected-file-size" class="teks-kecil teks-sekunder"></div>
+              </div>
+              <button id="clear-file-btn" type="button" class="tombol">Ganti file</button>
+            </div>
+          </div>
+
+          <div class="baris-opsi">
+            <div>
+              <label for="ttl-select" class="label-form">Berlaku</label>
+              <select id="ttl-select" class="select-tinta">
+                <option value="300">5 menit</option>
+                <option value="3600">1 jam</option>
+                <option value="86400" selected>24 jam</option>
+                <option value="604800">7 hari</option>
+              </select>
+            </div>
+            <div>
+              <label class="label-centang" for="use-password">
+                <input id="use-password" class="input-centang" type="checkbox">
+                <span>Lindungi dengan sandi</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="password-group" class="kotak-sandi tersembunyi">
+            <label for="secret-password" class="label-form">Sandi tambahan</label>
+            <div class="grup-input-tombol">
+              <input id="secret-password" type="password" class="input-tinta" autocomplete="new-password" placeholder="Masukkan sandi yang kuat">
+              <button id="toggle-password-btn" type="button" class="tombol">Tampilkan</button>
+            </div>
+            <div id="password-strength-bars" class="segmen-kekuatan" aria-hidden="true">
+              <span class="segmen-batang"></span>
+              <span class="segmen-batang"></span>
+              <span class="segmen-batang"></span>
+            </div>
+            <div class="baris-meta-input">
+              <span>Jika dipakai, kunci tidak ditaruh di link.</span>
+              <span id="password-strength-label" aria-live="polite">Belum diisi</span>
+            </div>
+          </div>
+
+          <div id="create-error" class="pesan-error tersembunyi" role="alert" aria-live="polite"></div>
+
+          <button id="submit-btn" type="submit" class="tombol tombol-utama tombol-penuh">
+            Segel dan buat link
+          </button>
+        </form>
+      </div>
+
+      <!-- Hasil Amplop Tersegel -->
+      <div id="result-section" class="tersembunyi" aria-live="polite">
+        <div class="wadah-cap-hancur">
+          <h2 class="subjudul-kecil">Tersegel dan siap dikirim</h2>
+          <span id="cap-tersegel" class="cap-stempel cap-hijau cap-miring cap-muncul">TERSEGEL</span>
+        </div>
+        <p class="teks-kecil teks-sekunder">
+          Bagikan link di bawah kepada penerima. Link hanya dapat dibuka satu kali.
+        </p>
+
+        <div class="grup-form">
+          <label for="generated-link" class="label-form">Link sekali baca</label>
+          <div class="grup-input-tombol">
+            <input id="generated-link" type="text" class="input-tinta mono" readonly>
+            <button id="copy-link-btn" type="button" class="tombol">Salin link</button>
+          </div>
+          <p id="link-password-note" class="teks-kecil teks-sekunder tersembunyi">
+            Link ini memakai sandi. Kirimkan sandi lewat jalur terpisah kepada penerima.
+          </p>
+        </div>
+
+        <div class="grup-form">
+          <label for="generated-token" class="label-form">Token pencabut (simpan, tidak ditampilkan lagi)</label>
+          <div class="grup-input-tombol">
+            <input id="generated-token" type="text" class="input-tinta mono" readonly>
+            <button id="copy-token-btn" type="button" class="tombol">Salin token</button>
+          </div>
+          <p class="teks-kecil teks-sekunder">
+            ID link: <span id="generated-id" class="mono"></span>. Berakhir pada: <span id="generated-expires"></span>.
+          </p>
+        </div>
+
+        <div id="inline-status-box" class="pesan-status-inline tersembunyi" role="status" aria-live="polite"></div>
+
+        <div class="aksi-bar">
+          <button id="inline-status-btn" type="button" class="tautan-teks">Cek status</button>
+          <button id="inline-revoke-btn" type="button" class="tautan-teks tautan-bahaya">Cabut link</button>
+          <button id="create-another-btn" type="button" class="tombol">Buat pesan baru</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<dialog id="inline-revoke-dialog" class="dialog-konfirmasi" aria-labelledby="inline-revoke-title">
+  <h2 id="inline-revoke-title" class="subjudul-kecil">Cabut link ini?</h2>
+  <p class="teks-kecil teks-sekunder">
+    Pesan akan langsung dihapus dari server dan link tidak bisa lagi dibuka penerima.
+  </p>
+  <div class="aksi-bar">
+    <button id="inline-revoke-cancel" type="button" class="tombol">Batal</button>
+    <button id="inline-revoke-confirm" type="button" class="tombol tombol-cap">Ya, cabut link</button>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/create.js') }}"></script>
+{% endblock %}
